@@ -1,0 +1,167 @@
+import React, { useEffect } from 'react';
+import { StyleSheet, View, Text, Pressable, Dimensions } from 'react-native';
+import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
+import Animated, { 
+  useSharedValue, 
+  useAnimatedStyle, 
+  withTiming, 
+  withDelay,
+  withRepeat,
+  withSequence,
+  Easing 
+} from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Colors, BorderRadius, Spacing } from '@/constants/theme';
+import { Play } from 'lucide-react-native';
+
+const { width } = Dimensions.get('window');
+
+export default function LandingScreen() {
+  const router = useRouter();
+  
+  const logoOpacity = useSharedValue(0);
+  const logoScale = useSharedValue(0.8);
+  const contentOpacity = useSharedValue(0);
+  const glowOpacity = useSharedValue(0);
+
+  useEffect(() => {
+    logoOpacity.value = withTiming(1, { duration: 1500 });
+    logoScale.value = withTiming(1, { duration: 1500, easing: Easing.out(Easing.back(1.5)) });
+    glowOpacity.value = withRepeat(
+      withSequence(
+        withTiming(0.6, { duration: 2000 }),
+        withTiming(0.3, { duration: 2000 })
+      ),
+      -1,
+      true
+    );
+    contentOpacity.value = withDelay(1000, withTiming(1, { duration: 1000 }));
+  }, []);
+
+  const logoStyle = useAnimatedStyle(() => ({
+    opacity: logoOpacity.value,
+    transform: [{ scale: logoScale.value }],
+  }));
+
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: glowOpacity.value,
+  }));
+
+  const contentStyle = useAnimatedStyle(() => ({
+    opacity: contentOpacity.value,
+    transform: [{ translateY: withTiming(contentOpacity.value === 1 ? 0 : 20) }],
+  }));
+
+  return (
+    <View style={styles.container}>
+      <Image
+        source={require('../assets/images/hero-bg.png')}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        transition={1000}
+      />
+      <LinearGradient
+        colors={['rgba(11, 15, 26, 0.4)', 'rgba(11, 15, 26, 0.8)', Colors.background]}
+        style={StyleSheet.absoluteFill}
+      />
+      
+      <View style={styles.centerSection}>
+        <Animated.View style={[styles.logoContainer, logoStyle]}>
+          <Text style={styles.logoText}>STREAM</Text>
+          <View style={styles.logoDot} />
+        </Animated.View>
+      </View>
+
+      <Animated.View style={[styles.footer, contentStyle]}>
+        <Text style={styles.headline}>Unlimited Movies, TV Shows & More.</Text>
+        <Text style={styles.subline}>Watch anywhere. Cancel anytime.</Text>
+        
+        <Pressable 
+          style={styles.button}
+          onPress={() => router.replace('/home')}
+        >
+          <Text style={styles.buttonText}>Get Started</Text>
+          <Play size={20} color="#000" fill="#000" />
+        </Pressable>
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingVertical: 100,
+  },
+  centerSection: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  logoText: {
+    color: Colors.primary,
+    fontSize: 56,
+    fontWeight: '900',
+    letterSpacing: -2,
+    textShadowColor: Colors.primary,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 20,
+  },
+  logoDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: Colors.secondary,
+    marginLeft: 4,
+  },
+  glow: {
+    position: 'absolute',
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: Colors.primary,
+    opacity: 0.2,
+  },
+  footer: {
+    paddingHorizontal: Spacing.xl,
+    alignItems: 'center',
+  },
+  headline: {
+    color: Colors.text,
+    fontSize: 28,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: Spacing.sm,
+  },
+  subline: {
+    color: Colors.textSecondary,
+    fontSize: 16,
+    textAlign: 'center',
+    marginBottom: 40,
+  },
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 40,
+    paddingVertical: 18,
+    borderRadius: BorderRadius.full,
+    gap: 12,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 15,
+    elevation: 8,
+  },
+  buttonText: {
+    color: '#000',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+});
