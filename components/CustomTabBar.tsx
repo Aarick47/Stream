@@ -67,9 +67,13 @@ export const CustomTabBar = (props: any) => {
   const { width } = useWindowDimensions();
   
   return (
-    <View style={[styles.container, { left: 20, width: width - 40, backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
-      <BlurView intensity={Platform.OS === 'ios' ? 40 : 100} tint={isDark ? "dark" : "light"} style={styles.blurContainer}>
-        {props.state.routes.map((route: any, index: number) => (
+    <View style={[styles.container, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
+      <BlurView intensity={Platform.OS === 'ios' ? 40 : 100} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} />
+      <View style={styles.contentContainer}>
+        {props.state.routes.filter((route: any) => {
+          const { options } = props.descriptors[route.key];
+          return options.tabBarIcon !== undefined;
+        }).map((route: any, index: number) => (
           <TabButton
             key={route.key}
             {...props}
@@ -77,7 +81,7 @@ export const CustomTabBar = (props: any) => {
             index={index}
           />
         ))}
-      </BlurView>
+      </View>
     </View>
   );
 };
@@ -86,6 +90,8 @@ const styles = StyleSheet.create({
   container: {
     position: 'absolute',
     bottom: Platform.OS === 'ios' ? 30 : 20,
+    left: 20,
+    right: 20,
     height: 70,
     borderRadius: 35,
     overflow: 'hidden',
@@ -96,11 +102,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 20,
   },
-  blurContainer: {
+  contentContainer: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
+    width: '100%',
     paddingHorizontal: 10,
   },
   tabButton: {

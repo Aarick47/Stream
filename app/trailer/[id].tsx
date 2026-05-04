@@ -23,6 +23,7 @@ import {
 } from 'lucide-react-native';
 import { Colors, BorderRadius, Spacing } from '@/constants/theme';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as Haptics from 'expo-haptics';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -53,7 +54,7 @@ export default function AdvancedTrailerPlayer() {
     }, 500);
     return () => clearInterval(interval);
   }, [playing]);
-
+  
   // Handle Orientation
   useEffect(() => {
     // Unlock orientation to allow auto-rotate when entering player
@@ -76,15 +77,31 @@ export default function AdvancedTrailerPlayer() {
     controlsOpacity.value = withTiming(nextState ? 1 : 0, { duration: 300 });
   };
 
-  const togglePlaying = () => {
-    setPlaying(!playing);
-    if (!playing) {
+  const togglePlaying = useCallback(() => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    } catch (e) {}
+    
+    const nextPlaying = !playing;
+    setPlaying(nextPlaying);
+    
+    if (nextPlaying) {
       setControlsVisible(true);
       controlsOpacity.value = withTiming(1, { duration: 300 });
     }
-  };
+  }, [playing]);
+
+  const toggleMuted = useCallback(() => {
+    try {
+      Haptics.selectionAsync();
+    } catch (e) {}
+    setMuted(prev => !prev);
+  }, []);
 
   const toggleFullscreen = async () => {
+    try {
+      Haptics.selectionAsync();
+    } catch (e) {}
     if (isFullscreen) {
       await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
     } else {
@@ -103,10 +120,13 @@ export default function AdvancedTrailerPlayer() {
   }));
 
   const handleSeek = async (offset: number) => {
-    const time = await playerRef.current?.getCurrentTime();
-    if (time !== undefined) {
-      playerRef.current?.seekTo(time + offset, true);
-    }
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      const time = await playerRef.current?.getCurrentTime();
+      if (time !== undefined) {
+        playerRef.current?.seekTo(time + offset, true);
+      }
+    } catch (e) {}
   };
 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
@@ -114,7 +134,7 @@ export default function AdvancedTrailerPlayer() {
   return (
     <View style={styles.container}>
       <View style={[styles.playerOuterContainer, isFullscreen && styles.fullscreenOuter]}>
-        <View style={styles.playerWrapper}>
+        <View style={[styles.playerWrapper, { width: isFullscreen ? SCREEN_HEIGHT : SCREEN_WIDTH, height: isFullscreen ? SCREEN_WIDTH : SCREEN_WIDTH * 0.5625 }]}>
           <YoutubePlayer
             ref={playerRef}
             height={isFullscreen ? SCREEN_WIDTH : SCREEN_WIDTH * 0.5625}
@@ -136,17 +156,14 @@ export default function AdvancedTrailerPlayer() {
                 setLoading(false);
                 setPlaying(true);
               }
+              if (state === 'paused') setPlaying(false);
               if (state === 'buffering') setLoading(true);
-              if (state === 'unstarted') {
-                setPlaying(true);
-              }
             }}
             initialPlayerParams={{
               controls: 0,
               modestbranding: 1,
               rel: 0,
               autoplay: 1,
-              mute: 0,
             }}
             webViewProps={{
               allowsInlineMediaPlayback: true,
@@ -158,75 +175,96 @@ export default function AdvancedTrailerPlayer() {
           />
         </View>
 
-        <Pressable style={styles.overlayContainer} onPress={toggleControls}>
-          <Animated.View 
-            style={[styles.overlay, animatedControlsStyle]} 
-            pointerEvents={controlsVisible ? 'auto' : 'none'}
-          >
-            <LinearGradient
-              colors={['rgba(0,0,0,0.7)', 'transparent', 'rgba(0,0,0,0.8)']}
-              style={StyleSheet.absoluteFill}
-            />
+        {/* Use a separate background Pressable for toggling controls */}
+        <Pressable 
+          style={styles.overlayContainer} 
+          onPress={toggleControls}
+        />
 
-            {/* Top Bar */}
-            <View style={styles.topBar}>
-              <Pressable 
-                onPress={async () => {
-                  await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
-                  router.back();
-                }} 
-                style={styles.iconBtn}
-              >
-                <ChevronLeft color="#fff" size={28} />
-              </Pressable>
-              <Text style={styles.videoTitle} numberOfLines={1}>{title}</Text>
-              <View style={{ width: 48 }} /> 
+        <Animated.View 
+          style={[styles.overlay, animatedControlsStyle, { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 3 }]} 
+          pointerEvents={controlsVisible ? 'box-none' : 'none'}
+        >
+          <LinearGradient
+            colors={['rgba(0,0,0,0.7)', 'transparent', 'rgba(0,0,0,0.8)']}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+
+          {/* Top Bar */}
+          <View style={styles.topBar} pointerEvents="box-none">
+            <Pressable 
+              onPress={async () => {
+                try {
+                  Haptics.selectionAsync();
+                } catch (e) {}
+                await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
+                router.back();
+              }} 
+              style={styles.iconBtn}
+            >
+              <ChevronLeft color="#fff" size={28} />
+            </Pressable>
+            <Text style={styles.videoTitle} numberOfLines={1}>{title}</Text>
+            <View style={{ width: 48 }} /> 
+          </View>
+
+          {/* Center Controls */}
+          <View style={styles.centerControls} pointerEvents="box-none">
+            <Pressable 
+              onPress={() => handleSeek(-10)} 
+              style={styles.sideBtn}
+            >
+              <RotateCcw color="#fff" size={32} />
+            </Pressable>
+            
+            <Pressable onPress={togglePlaying} style={styles.playBtn}>
+              {playing ? (
+                <Pause color="#fff" size={42} fill="#fff" />
+              ) : (
+                <Play color="#fff" size={42} fill="#fff" style={{ marginLeft: 4 }} />
+              )}
+            </Pressable>
+
+            <Pressable 
+              onPress={() => handleSeek(10)} 
+              style={styles.sideBtn}
+            >
+              <RotateCw color="#fff" size={32} />
+            </Pressable>
+          </View>
+
+          {/* Bottom Bar */}
+          <View style={styles.bottomBar} pointerEvents="box-none">
+            <View style={styles.progressContainer}>
+              <View style={styles.progressBar}>
+                <View style={[styles.progressFill, { width: `${progress}%` }]} />
+              </View>
+              <View style={styles.timeInfo}>
+                <Text style={styles.timeText}>
+                  {formatTime(currentTime)} / {formatTime(duration)}
+                </Text>
+              </View>
             </View>
 
-            {/* Center Controls */}
-            <View style={styles.centerControls}>
-              <Pressable onPress={() => handleSeek(-10)} style={styles.sideBtn}>
-                <RotateCcw color="#fff" size={32} />
+            <View style={styles.controlsRow} pointerEvents="box-none">
+              <Pressable 
+                onPress={toggleMuted} 
+                style={styles.iconBtn}
+                hitSlop={20}
+              >
+                {muted ? <VolumeX color="#fff" size={24} /> : <Volume2 color="#fff" size={24} />}
               </Pressable>
               
-              <Pressable onPress={togglePlaying} style={styles.playBtn}>
-                {playing ? (
-                  <Pause color="#fff" size={42} fill="#fff" />
-                ) : (
-                  <Play color="#fff" size={42} fill="#fff" style={{ marginLeft: 4 }} />
-                )}
-              </Pressable>
-
-              <Pressable onPress={() => handleSeek(10)} style={styles.sideBtn}>
-                <RotateCw color="#fff" size={32} />
+              <Pressable 
+                onPress={toggleFullscreen} 
+                style={styles.iconBtn}
+              >
+                {isFullscreen ? <Minimize color="#fff" size={24} /> : <Maximize color="#fff" size={24} />}
               </Pressable>
             </View>
-
-            {/* Bottom Bar */}
-            <View style={styles.bottomBar}>
-              <View style={styles.progressContainer}>
-                <View style={styles.progressBar}>
-                  <View style={[styles.progressFill, { width: `${progress}%` }]} />
-                </View>
-                <View style={styles.timeInfo}>
-                  <Text style={styles.timeText}>
-                    {formatTime(currentTime)} / {formatTime(duration)}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.controlsRow}>
-                <Pressable onPress={() => setMuted(!muted)} style={styles.iconBtn}>
-                  {muted ? <VolumeX color="#fff" size={24} /> : <Volume2 color="#fff" size={24} />}
-                </Pressable>
-                
-                <Pressable onPress={toggleFullscreen} style={styles.iconBtn}>
-                  {isFullscreen ? <Minimize color="#fff" size={24} /> : <Maximize color="#fff" size={24} />}
-                </Pressable>
-              </View>
-            </View>
-          </Animated.View>
-        </Pressable>
+          </View>
+        </Animated.View>
 
         {loading && (
           <View style={styles.loadingOverlay}>
