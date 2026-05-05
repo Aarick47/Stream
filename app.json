@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "native_app1",
+    "name": "Stream",
     "slug": "native_app1",
     "version": "1.0.0",
     "orientation": "default",
@@ -12,6 +12,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.aarick47.stream",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -43,6 +44,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ea52696d-78f8-494d-a014-fdb37908190b"
+      }
     }
   }
 }

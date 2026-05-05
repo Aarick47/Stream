@@ -1,66 +1,73 @@
 import React from 'react';
 import { StyleSheet, Pressable, View, Text } from 'react-native';
 import { Image } from 'expo-image';
-import { Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Colors, BorderRadius, Spacing } from '@/constants/theme';
-import { getSmallPosterUrl } from '@/services/tmdb';
+import { getPosterUrl } from '@/services/tmdb';
 import { Star } from 'lucide-react-native';
-
-import Animated, { 
-  useSharedValue, 
-  useAnimatedStyle, 
-  withSpring,
-  FadeInRight,
-} from 'react-native-reanimated';
-
-const AnimatedImage = Animated.createAnimatedComponent(Image);
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
 
 interface MovieCardProps {
-  movie: {
-    id: number;
-    title: string;
-    poster_path: string;
-    vote_average: number;
-  };
-  width?: number;
+  movie: any;
   index?: number;
+  width?: number;
 }
 
-export const MovieCard: React.FC<MovieCardProps> = ({ movie, width = 140, index = 0 }) => {
-  const height = width * 1.5;
+export const MovieCard: React.FC<MovieCardProps> = ({ movie, index = 0, width = 140 }) => {
+  const router = useRouter();
   const scale = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
 
+  const handlePress = () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch (e) {}
+    router.push({ pathname: '/movie/[id]', params: { id: movie.id } });
+  };
+
+  const handlePressIn = () => {
+    scale.value = withSpring(0.95);
+  };
+
+  const handlePressOut = () => {
+    scale.value = withSpring(1);
+  };
+
   return (
-    <Link href={{ pathname: '/movie/[id]', params: { id: movie.id } }} asChild>
+    <Animated.View 
+      entering={FadeIn.delay(index * 50).duration(400)}
+      style={[styles.container, { width }, animatedStyle]}
+    >
       <Pressable 
-        onPressIn={() => (scale.value = withSpring(0.92))}
-        onPressOut={() => (scale.value = withSpring(1))}
+        onPress={handlePress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        style={styles.pressable}
       >
-        <Animated.View 
-          entering={FadeInRight.delay(index * 100).springify().damping(12)}
-          style={[styles.container, { width }, animatedStyle]}
-        >
-          <View style={[styles.imageContainer, { height }]}>
-            <AnimatedImage
-              source={getSmallPosterUrl(movie.poster_path)}
-              contentFit="cover"
-              style={StyleSheet.absoluteFill}
-              transition={300}
-              sharedTransitionTag={`movie-poster-${movie.id}`}
-            />
+        <View style={styles.imageContainer}>
+          <Image
+            source={getPosterUrl(movie.poster_path)}
+            style={styles.image}
+            contentFit="cover"
+            transition={300}
+          />
+          {movie.vote_average > 0 && (
             <View style={styles.ratingBadge}>
-              <Star size={10} color={Colors.primary} fill={Colors.primary} />
+              <Star size={10} color="#000" fill="#000" />
               <Text style={styles.ratingText}>{movie.vote_average.toFixed(1)}</Text>
             </View>
-          </View>
-          <Text numberOfLines={1} style={styles.title}>{movie.title}</Text>
-        </Animated.View>
+          )}
+        </View>
+        <Text style={styles.title} numberOfLines={1}>{movie.title}</Text>
+        <Text style={styles.year} numberOfLines={1}>
+          {movie.release_date ? movie.release_date.split('-')[0] : 'N/A'}
+        </Text>
       </Pressable>
-    </Link>
+    </Animated.View>
   );
 };
 
@@ -68,16 +75,23 @@ const styles = StyleSheet.create({
   container: {
     marginRight: Spacing.md,
   },
+  pressable: {
+    flex: 1,
+  },
   imageContainer: {
+    aspectRatio: 2/3,
     borderRadius: BorderRadius.md,
+    backgroundColor: 'rgba(255,255,255,0.05)',
     overflow: 'hidden',
-    backgroundColor: Colors.glass,
     marginBottom: Spacing.xs,
-    shadowColor: Colors.cardShadow,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 8,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+  },
+  image: {
+    flex: 1,
   },
   ratingBadge: {
     position: 'absolute',
@@ -85,22 +99,26 @@ const styles = StyleSheet.create({
     right: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.75)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: BorderRadius.sm,
-    gap: 4,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    gap: 2,
   },
   ratingText: {
-    color: '#FFF',
+    color: '#000',
     fontSize: 10,
     fontWeight: 'bold',
   },
   title: {
     color: Colors.text,
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
-    paddingHorizontal: 2,
     marginTop: 4,
+  },
+  year: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    marginTop: 2,
   },
 });

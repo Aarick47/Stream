@@ -136,6 +136,7 @@ export default function AdvancedTrailerPlayer() {
       <View style={[styles.playerOuterContainer, isFullscreen && styles.fullscreenOuter]}>
         <View style={[styles.playerWrapper, { width: isFullscreen ? SCREEN_HEIGHT : SCREEN_WIDTH, height: isFullscreen ? SCREEN_WIDTH : SCREEN_WIDTH * 0.5625 }]}>
           <YoutubePlayer
+            key={id as string}
             ref={playerRef}
             height={isFullscreen ? SCREEN_WIDTH : SCREEN_WIDTH * 0.5625}
             width={isFullscreen ? SCREEN_HEIGHT : SCREEN_WIDTH}
@@ -251,7 +252,7 @@ export default function AdvancedTrailerPlayer() {
               <Pressable 
                 onPress={toggleMuted} 
                 style={styles.iconBtn}
-                hitSlop={20}
+                hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
               >
                 {muted ? <VolumeX color="#fff" size={24} /> : <Volume2 color="#fff" size={24} />}
               </Pressable>
@@ -259,6 +260,7 @@ export default function AdvancedTrailerPlayer() {
               <Pressable 
                 onPress={toggleFullscreen} 
                 style={styles.iconBtn}
+                hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
               >
                 {isFullscreen ? <Minimize color="#fff" size={24} /> : <Maximize color="#fff" size={24} />}
               </Pressable>

@@ -55,16 +55,7 @@ export default function LandingScreen() {
 
   return (
     <View style={styles.container}>
-      <Image
-        source={require('../assets/images/hero-bg.png')}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        transition={1000}
-      />
-      <LinearGradient
-        colors={['rgba(11, 15, 26, 0.4)', 'rgba(11, 15, 26, 0.8)', Colors.background]}
-        style={StyleSheet.absoluteFill}
-      />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.background }]} />
       
       <View style={styles.centerSection}>
         <Animated.View style={[styles.logoContainer, logoStyle]}>
