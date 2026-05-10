@@ -1,4 +1,7 @@
 import 'react-native-gesture-handler';
+import '@/services/i18n';
+import { I18nextProvider } from 'react-i18next';
+import i18n from '@/services/i18n';
 import { DarkTheme, DefaultTheme, ThemeProvider as NavThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -67,11 +70,13 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <WatchlistProvider>
-        <RootLayoutNav />
-      </WatchlistProvider>
-    </ThemeProvider>
+    <I18nextProvider i18n={i18n}>
+      <ThemeProvider>
+        <WatchlistProvider>
+          <RootLayoutNav />
+        </WatchlistProvider>
+      </ThemeProvider>
+    </I18nextProvider>
   );
 }
 

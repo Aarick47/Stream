@@ -7,7 +7,11 @@ import { CustomTabBar } from '@/components/CustomTabBar';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useFocusEffect } from 'expo-router';
 
+import { useTranslation } from 'react-i18next';
+
 export default function TabLayout() {
+  const { t } = useTranslation();
+
   useFocusEffect(
     React.useCallback(() => {
       ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
@@ -23,28 +27,28 @@ export default function TabLayout() {
       <Tabs.Screen
         name="home"
         options={{
-          title: 'Home',
+          title: t('common.home'),
           tabBarIcon: ({ color }) => <Home size={22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="search"
         options={{
-          title: 'Search',
+          title: t('common.search'),
           tabBarIcon: ({ color }) => <Search size={22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="favorites"
         options={{
-          title: 'Watchlist',
+          title: t('common.watchlist'),
           tabBarIcon: ({ color }) => <Bookmark size={22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: t('common.profile'),
           tabBarIcon: ({ color }) => <User size={22} color={color} />,
         }}
       />

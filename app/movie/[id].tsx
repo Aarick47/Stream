@@ -25,8 +25,11 @@ import { useTheme } from '@/context/ThemeContext';
 
 const AnimatedImage = Animated.createAnimatedComponent(Image);
 
+import { useTranslation } from 'react-i18next';
+
 export default function MovieDetailScreen() {
   const { colors, isDark } = useTheme();
+  const { t, i18n } = useTranslation();
   const { id } = useLocalSearchParams();
   const router = useRouter();
   const [movie, setMovie] = useState<any>(null);
@@ -63,14 +66,15 @@ export default function MovieDetailScreen() {
 
   useEffect(() => {
     if (id) {
-      fetchDetails();
+      fetchDetails(i18n.language || 'en');
     }
-  }, [id]);
+  }, [id, i18n.language]);
 
-  const fetchDetails = async () => {
+  const fetchDetails = async (lang: string) => {
     setLoading(true);
+    const tmdbLang = lang === 'fr' ? 'fr-FR' : 'en-US';
     try {
-      const data = await tmdb.fetchMovieDetails(id as string);
+      const data = await tmdb.fetchMovieDetails(id as string, tmdbLang);
       setMovie(data);
       addToHistory(data);
     } catch (error) {
@@ -183,7 +187,7 @@ export default function MovieDetailScreen() {
             </View>
           </Animated.View>
 
-          <Animated.View entering={FadeInUp.duration(600).delay(400)} style={styles.genreRow}>
+          <Animated.View entering={FadeInUp.duration(600).delay(300)} style={styles.genreRow}>
             {movie.genres.map((g: any) => (
               <View key={g.id} style={[styles.genreBadge, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
                 <Text style={[styles.genreText, { color: colors.secondary }]}>{g.name}</Text>
@@ -207,18 +211,18 @@ export default function MovieDetailScreen() {
               <View style={styles.playIconContainer}>
                 <Play size={20} color="#000000" fill="#000000" />
               </View>
-              <Text style={styles.playBtnText}>Watch Trailer</Text>
+              <Text style={styles.playBtnText}>{t('common.watchTrailer')}</Text>
             </Pressable>
           </Animated.View>
 
           <Animated.View entering={FadeInDown.duration(600).delay(600)}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Storyline</Text>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('common.storyline')}</Text>
             <Text style={[styles.overview, { color: colors.textSecondary }]}>{movie.overview}</Text>
           </Animated.View>
 
           {movie.credits?.cast?.length > 0 && (
             <Animated.View entering={FadeInDown.duration(600).delay(700)}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Cast</Text>
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('common.cast')}</Text>
               <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.castList}>
                 {movie.credits.cast.slice(0, 15).map((c: any, index: number) => (
                   <Animated.View 
@@ -241,7 +245,7 @@ export default function MovieDetailScreen() {
 
           <Animated.View entering={FadeInDown.duration(600).delay(800)}>
             {movie.similar?.results?.length > 0 && (
-              <MovieRow title="More Like This" movies={movie.similar.results} />
+              <MovieRow title={t('common.moreLikeThis')} movies={movie.similar.results} />
             )}
           </Animated.View>
         </View>

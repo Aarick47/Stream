@@ -15,10 +15,15 @@ interface HeroBannerProps {
   scrollY?: Animated.SharedValue<number>;
 }
 
+import LanguageToggle from './LanguageToggle';
+
+import { useTranslation } from 'react-i18next';
+
 export const HeroBanner: React.FC<HeroBannerProps> = ({ movie, scrollY }) => {
   const router = useRouter();
   const { colors, isDark } = useTheme();
   const { width } = useWindowDimensions();
+  const { t } = useTranslation();
 
   if (!movie) return null;
 
@@ -67,6 +72,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ movie, scrollY }) => {
         />
       </Animated.View>
 
+      {/* Top Header with Language Toggle */}
+      <View style={styles.topHeader}>
+        <LanguageToggle variant="compact" />
+      </View>
+
       {/* 2. STATIC CONTENT LAYER (LIFTED) */}
       <View style={styles.contentOverlay}>
         <Animated.View 
@@ -98,7 +108,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ movie, scrollY }) => {
                 { backgroundColor: Colors.primary, opacity: pressed ? 0.9 : 1 }
               ]}
             >
-              <Text style={styles.btnLabel}>Watch Now</Text>
+              <Text style={styles.btnLabel}>{t('common.watchNow')}</Text>
               <Play size={20} color="#000" fill="#000" />
             </Pressable>
             
@@ -110,7 +120,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ movie, scrollY }) => {
                 { backgroundColor: '#FFFFFF', opacity: pressed ? 0.9 : 1 }
               ]}
             >
-              <Text style={styles.btnLabel}>Details</Text>
+              <Text style={styles.btnLabel}>{t('common.details')}</Text>
               <Info size={20} color="#000" />
             </Pressable>
           </View>
@@ -130,6 +140,12 @@ const styles = StyleSheet.create({
   backdropContainer: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 1,
+  },
+  topHeader: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 60 : 40,
+    right: 20,
+    zIndex: 200,
   },
   contentOverlay: {
     position: 'absolute',

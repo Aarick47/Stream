@@ -1,0 +1,36 @@
+{
+  "common": {
+    "home": "Home",
+    "search": "Search",
+    "watchlist": "My Watchlist",
+    "profile": "Profile",
+    "login": "Login",
+    "signup": "Sign Up",
+    "getStarted": "Get Started",
+    "trending": "Trending Now",
+    "popular": "Popular Movies",
+    "topRated": "Top Rated Classics",
+    "upcoming": "Upcoming Thrills",
+    "nowPlaying": "New Releases",
+    "action": "Action Packed",
+    "comedy": "Laughter Therapy",
+    "drama": "Captivating Dramas",
+    "watchNow": "Watch Now",
+    "details": "Details",
+    "storyline": "Storyline",
+    "cast": "Cast",
+    "moreLikeThis": "More Like This",
+    "watchTrailer": "Watch Trailer",
+    "searchPlaceholder": "Movies, actors, genres...",
+    "recentSearches": "Recent Searches",
+    "clearAll": "Clear All",
+    "noResults": "No results found for",
+    "typeThreeChars": "Type at least 3 characters...",
+    "seeAll": "See All"
+  },
+  "landing": {
+    "welcome": "Welcome to Stream",
+    "subtitle": "Watch unlimited movies and TV shows anywhere.",
+    "selectLanguage": "Select Language"
+  }
+}

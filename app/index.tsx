@@ -17,8 +17,12 @@ import { Play } from 'lucide-react-native';
 
 const { width } = Dimensions.get('window');
 
+import LanguageToggle from '@/components/LanguageToggle';
+import { useTranslation } from 'react-i18next';
+
 export default function LandingScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   
   const logoOpacity = useSharedValue(0);
   const logoScale = useSharedValue(0.8);
@@ -65,14 +69,18 @@ export default function LandingScreen() {
       </View>
 
       <Animated.View style={[styles.footer, contentStyle]}>
-        <Text style={styles.headline}>Unlimited Movies, TV Shows & More.</Text>
-        <Text style={styles.subline}>Watch anywhere. Cancel anytime.</Text>
+        <Text style={styles.headline}>{t('landing.welcome')}</Text>
+        <Text style={styles.subline}>{t('landing.subtitle')}</Text>
         
+        <View style={styles.toggleWrapper}>
+          <LanguageToggle variant="large" />
+        </View>
+
         <Pressable 
           style={styles.button}
-          onPress={() => router.replace('/home')}
+          onPress={() => router.replace('/(tabs)/home')}
         >
-          <Text style={styles.buttonText}>Get Started</Text>
+          <Text style={styles.buttonText}>{t('common.getStarted')}</Text>
           <Play size={20} color="#000" fill="#000" />
         </Pressable>
       </Animated.View>
@@ -134,7 +142,11 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     fontSize: 16,
     textAlign: 'center',
-    marginBottom: 40,
+    marginBottom: 20,
+  },
+  toggleWrapper: {
+    width: '100%',
+    marginBottom: 20,
   },
   button: {
     flexDirection: 'row',

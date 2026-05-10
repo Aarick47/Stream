@@ -12,9 +12,12 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/context/ThemeContext';
 import { useSearchHistory } from '@/hooks/use-search-history';
 
+import { useTranslation } from 'react-i18next';
+
 export default function SearchScreen() {
   const { width } = useWindowDimensions();
   const { colors, isDark } = useTheme();
+  const { t, i18n } = useTranslation();
   const { history, addToHistory, removeFromHistory, clearHistory } = useSearchHistory();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[]>([]);
@@ -23,8 +26,9 @@ export default function SearchScreen() {
   const performSearch = async (text: string) => {
     if (text.length > 2) {
       setLoading(true);
+      const tmdbLang = (i18n.language || 'en') === 'fr' ? 'fr-FR' : 'en-US';
       try {
-        const data = await tmdb.searchMovies(text);
+        const data = await tmdb.searchMovies(text, tmdbLang);
         setResults(data);
         if (data.length > 0) {
           addToHistory(text);
@@ -50,11 +54,11 @@ export default function SearchScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>Search</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{t('common.search')}</Text>
         <GlassView style={styles.searchBar}>
           <SearchIcon size={20} color={colors.textSecondary} />
           <TextInput
-            placeholder="Movies, actors, genres..."
+            placeholder={t('common.searchPlaceholder')}
             placeholderTextColor={colors.textSecondary}
             style={[styles.input, { color: colors.text }]}
             value={query}
@@ -79,9 +83,9 @@ export default function SearchScreen() {
       {query.length === 0 && history.length > 0 && (
         <Animated.View entering={FadeInDown} exiting={FadeOut} style={styles.historyContainer}>
           <View style={styles.historyHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.text, marginTop: 0 }]}>Recent Searches</Text>
+            <Text style={[styles.sectionTitle, { color: colors.text, marginTop: 0 }]}>{t('common.recentSearches')}</Text>
             <Pressable onPress={clearHistory} style={styles.clearBtn}>
-              <Text style={[styles.clearText, { color: colors.primary }]}>Clear All</Text>
+              <Text style={[styles.clearText, { color: colors.primary }]}>{t('common.clearAll')}</Text>
             </Pressable>
           </View>
           {history.map((item, index) => (
@@ -118,7 +122,7 @@ export default function SearchScreen() {
 
       {query.length > 0 && query.length <= 2 && (
         <View style={styles.emptyContainer}>
-          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>Type at least 3 characters...</Text>
+          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('common.typeThreeChars')}</Text>
         </View>
       )}
 
@@ -149,7 +153,7 @@ export default function SearchScreen() {
           ListEmptyComponent={
             query.length > 2 && !loading ? (
               <View style={styles.emptyContainer}>
-                <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No results found for "{query}"</Text>
+                <Text style={[styles.emptyText, { color: colors.textSecondary }]}>{t('common.noResults')} "{query}"</Text>
               </View>
             ) : null
           }

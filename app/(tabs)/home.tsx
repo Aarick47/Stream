@@ -18,8 +18,11 @@ import { useWatchlist } from '@/context/WatchlistContext';
 import { useFocusEffect } from 'expo-router';
 import { useTheme } from '@/context/ThemeContext';
 
+import { useTranslation } from 'react-i18next';
+
 export default function HomeScreen() {
   const { colors, isDark } = useTheme();
+  const { t, i18n } = useTranslation();
   const { watchlist, loadWatchlist } = useWatchlist();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -42,7 +45,8 @@ export default function HomeScreen() {
     },
   });
 
-  const fetchData = async () => {
+  const fetchData = async (lang: string) => {
+    const tmdbLang = lang === 'fr' ? 'fr-FR' : 'en-US';
     try {
       const [
         trending, 
@@ -54,14 +58,14 @@ export default function HomeScreen() {
         comedy,
         drama
       ] = await Promise.all([
-        tmdb.fetchTrending(),
-        tmdb.fetchPopular(),
-        tmdb.fetchTopRated(),
-        tmdb.fetchUpcoming(),
-        tmdb.fetchNowPlaying(),
-        tmdb.fetchMoviesByGenre(28), // Action
-        tmdb.fetchMoviesByGenre(35), // Comedy
-        tmdb.fetchMoviesByGenre(18), // Drama
+        tmdb.fetchTrending(tmdbLang),
+        tmdb.fetchPopular(tmdbLang),
+        tmdb.fetchTopRated(tmdbLang),
+        tmdb.fetchUpcoming(tmdbLang),
+        tmdb.fetchNowPlaying(tmdbLang),
+        tmdb.fetchMoviesByGenre(28, tmdbLang), // Action
+        tmdb.fetchMoviesByGenre(35, tmdbLang), // Comedy
+        tmdb.fetchMoviesByGenre(18, tmdbLang), // Drama
       ]);
       
       setData({ 
@@ -83,8 +87,8 @@ export default function HomeScreen() {
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData(i18n.language || 'en');
+  }, [i18n.language]);
 
   useFocusEffect(
     useCallback(() => {
@@ -94,7 +98,7 @@ export default function HomeScreen() {
 
   const onRefresh = () => {
     setRefreshing(true);
-    fetchData();
+    fetchData(i18n.language || 'en');
   };
 
   if (loading) {
@@ -133,19 +137,19 @@ export default function HomeScreen() {
         
         <Animated.View entering={FadeIn.duration(800)} style={styles.rows}>
           {watchlist.length > 0 && (
-            <MovieRow title="My Watchlist" movies={watchlist} />
+            <MovieRow title={t('common.watchlist')} movies={watchlist} />
           )}
           
-          <MovieRow title="Trending Now" movies={data.trending.slice(1)} />
+          <MovieRow title={t('common.trending')} movies={data.trending.slice(1)} />
           
           <Top10Row movies={data.popular} />
 
-          <MovieRow title="New Releases" movies={data.nowPlaying} />
-          <MovieRow title="Action Packed" movies={data.action} />
-          <MovieRow title="Top Rated Classics" movies={data.topRated} />
-          <MovieRow title="Laughter Therapy" movies={data.comedy} />
-          <MovieRow title="Upcoming Thrills" movies={data.upcoming} />
-          <MovieRow title="Captivating Dramas" movies={data.drama} />
+          <MovieRow title={t('common.nowPlaying')} movies={data.nowPlaying} />
+          <MovieRow title={t('common.action')} movies={data.action} />
+          <MovieRow title={t('common.topRated')} movies={data.topRated} />
+          <MovieRow title={t('common.comedy')} movies={data.comedy} />
+          <MovieRow title={t('common.upcoming')} movies={data.upcoming} />
+          <MovieRow title={t('common.drama')} movies={data.drama} />
         </Animated.View>
         
         <View style={{ height: 120 }} />

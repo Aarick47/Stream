@@ -13,48 +13,48 @@ const tmdb = axios.create({
   },
 });
 
-export const fetchTrending = async () => {
-  const { data } = await tmdb.get('/trending/movie/day');
+export const fetchTrending = async (language = 'en-US') => {
+  const { data } = await tmdb.get('/trending/movie/day', { params: { language } });
   return data.results;
 };
 
-export const fetchPopular = async () => {
-  const { data } = await tmdb.get('/movie/popular');
+export const fetchPopular = async (language = 'en-US') => {
+  const { data } = await tmdb.get('/movie/popular', { params: { language } });
   return data.results;
 };
 
-export const fetchTopRated = async () => {
-  const { data } = await tmdb.get('/movie/top_rated');
+export const fetchTopRated = async (language = 'en-US') => {
+  const { data } = await tmdb.get('/movie/top_rated', { params: { language } });
   return data.results;
 };
 
-export const fetchUpcoming = async () => {
-  const { data } = await tmdb.get('/movie/upcoming');
+export const fetchUpcoming = async (language = 'en-US') => {
+  const { data } = await tmdb.get('/movie/upcoming', { params: { language } });
   return data.results;
 };
 
-export const fetchNowPlaying = async () => {
-  const { data } = await tmdb.get('/movie/now_playing');
+export const fetchNowPlaying = async (language = 'en-US') => {
+  const { data } = await tmdb.get('/movie/now_playing', { params: { language } });
   return data.results;
 };
 
-export const fetchMoviesByGenre = async (genreId: number) => {
+export const fetchMoviesByGenre = async (genreId: number, language = 'en-US') => {
   const { data } = await tmdb.get('/discover/movie', {
-    params: { with_genres: genreId }
+    params: { with_genres: genreId, language }
   });
   return data.results;
 };
 
-export const fetchMovieDetails = async (id: number | string) => {
+export const fetchMovieDetails = async (id: number | string, language = 'en-US') => {
   const { data } = await tmdb.get(`/movie/${id}`, {
-    params: { append_to_response: 'videos,credits,similar' }
+    params: { append_to_response: 'videos,credits,similar', language }
   });
   return data;
 };
 
-export const searchMovies = async (query: string) => {
+export const searchMovies = async (query: string, language = 'en-US') => {
   const { data } = await tmdb.get('/search/movie', {
-    params: { query }
+    params: { query, language }
   });
   return data.results;
 };

@@ -1,0 +1,36 @@
+{
+  "common": {
+    "home": "Accueil",
+    "search": "Rechercher",
+    "watchlist": "Ma Liste",
+    "profile": "Profil",
+    "login": "Connexion",
+    "signup": "S'inscrire",
+    "getStarted": "Commencer",
+    "trending": "Tendances",
+    "popular": "Films Populaires",
+    "topRated": "Classiques les Mieux Notés",
+    "upcoming": "Frissons à Venir",
+    "nowPlaying": "Nouvelles Sorties",
+    "action": "Action Pure",
+    "comedy": "Thérapie par le Rire",
+    "drama": "Drames Captivants",
+    "watchNow": "Regarder",
+    "details": "Détails",
+    "storyline": "Synopsis",
+    "cast": "Distribution",
+    "moreLikeThis": "Dans le même genre",
+    "watchTrailer": "Bande-annonce",
+    "searchPlaceholder": "Films, acteurs, genres...",
+    "recentSearches": "Recherches Récentes",
+    "clearAll": "Tout Effacer",
+    "noResults": "Aucun résultat trouvé pour",
+    "typeThreeChars": "Tapez au moins 3 caractères...",
+    "seeAll": "Voir Tout"
+  },
+  "landing": {
+    "welcome": "Bienvenue sur Stream",
+    "subtitle": "Regardez des films et séries en illimité partout.",
+    "selectLanguage": "Choisir la langue"
+  }
+}
