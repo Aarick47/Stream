@@ -9,6 +9,7 @@ import Animated, {
   LinearTransition
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTheme } from '@/context/ThemeContext';
 
 interface SkeletonProps extends ViewProps {
   width: any;
@@ -18,6 +19,7 @@ interface SkeletonProps extends ViewProps {
 
 export const Skeleton: React.FC<SkeletonProps> = ({ width, height, borderRadius = 8, style }) => {
   const translateX = useSharedValue(-1);
+  const { isDark, colors } = useTheme();
 
   useEffect(() => {
     translateX.value = withRepeat(
@@ -35,10 +37,10 @@ export const Skeleton: React.FC<SkeletonProps> = ({ width, height, borderRadius 
   });
 
   return (
-    <View style={[styles.container, { width, height, borderRadius }, style]}>
+    <View style={[styles.container, { width, height, borderRadius, backgroundColor: colors.glass }, style]}>
       <Animated.View style={[StyleSheet.absoluteFill, animatedStyle]}>
         <LinearGradient
-          colors={['transparent', 'rgba(255, 255, 255, 0.05)', 'transparent']}
+          colors={['transparent', isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)', 'transparent']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={StyleSheet.absoluteFill}
@@ -50,7 +52,6 @@ export const Skeleton: React.FC<SkeletonProps> = ({ width, height, borderRadius 
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     overflow: 'hidden',
   },
 });

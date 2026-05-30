@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, View, Text, FlatList, Dimensions } from 'react-native';
 import { MovieCard } from './MovieCard';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
 
 interface Top10RowProps {
   movies: any[];
@@ -9,10 +10,11 @@ interface Top10RowProps {
 
 export const Top10Row = ({ movies }: Top10RowProps) => {
   const top10 = movies.slice(0, 10);
+  const { colors, isDark } = useTheme();
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Top 10 Movies Today</Text>
+      <Text style={[styles.title, { color: colors.text }]}>Top 10 Movies Today</Text>
       <FlatList
         horizontal
         data={top10}
@@ -24,7 +26,10 @@ export const Top10Row = ({ movies }: Top10RowProps) => {
         renderItem={({ item, index }) => (
           <View style={styles.cardContainer}>
             <View style={styles.rankContainer}>
-              <Text style={styles.rankText}>{index + 1}</Text>
+              <Text style={[
+                styles.rankText, 
+                { color: colors.background, textShadowColor: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)' }
+              ]}>{index + 1}</Text>
             </View>
             <MovieCard movie={item} width={160} />
           </View>
@@ -39,7 +44,6 @@ const styles = StyleSheet.create({
     marginVertical: Spacing.lg,
   },
   title: {
-    color: Colors.text,
     fontSize: 20,
     fontWeight: 'bold',
     marginLeft: Spacing.md,
@@ -61,8 +65,6 @@ const styles = StyleSheet.create({
   rankText: {
     fontSize: 100,
     fontWeight: '900',
-    color: Colors.background,
-    textShadowColor: 'rgba(255,255,255,0.4)',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 2,
     lineHeight: 110,

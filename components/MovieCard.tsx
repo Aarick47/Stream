@@ -2,7 +2,8 @@ import React from 'react';
 import { StyleSheet, Pressable, View, Text } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Colors, BorderRadius, Spacing } from '@/constants/theme';
+import { BorderRadius, Spacing } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
 import { getPosterUrl } from '@/services/tmdb';
 import { Star } from 'lucide-react-native';
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
@@ -17,6 +18,7 @@ interface MovieCardProps {
 export const MovieCard: React.FC<MovieCardProps> = ({ movie, index = 0, width = 140 }) => {
   const router = useRouter();
   const scale = useSharedValue(1);
+  const { colors } = useTheme();
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -56,14 +58,14 @@ export const MovieCard: React.FC<MovieCardProps> = ({ movie, index = 0, width = 
             transition={300}
           />
           {movie.vote_average > 0 && (
-            <View style={styles.ratingBadge}>
+            <View style={[styles.ratingBadge, { backgroundColor: colors.primary }]}>
               <Star size={10} color="#000" fill="#000" />
               <Text style={styles.ratingText}>{movie.vote_average.toFixed(1)}</Text>
             </View>
           )}
         </View>
-        <Text style={styles.title} numberOfLines={1}>{movie.title}</Text>
-        <Text style={styles.year} numberOfLines={1}>
+        <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>{movie.title}</Text>
+        <Text style={[styles.year, { color: colors.textSecondary }]} numberOfLines={1}>
           {movie.release_date ? movie.release_date.split('-')[0] : 'N/A'}
         </Text>
       </Pressable>
@@ -99,7 +101,6 @@ const styles = StyleSheet.create({
     right: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.primary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
@@ -111,13 +112,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   title: {
-    color: Colors.text,
     fontSize: 14,
     fontWeight: '600',
     marginTop: 4,
   },
   year: {
-    color: Colors.textSecondary,
     fontSize: 12,
     marginTop: 2,
   },

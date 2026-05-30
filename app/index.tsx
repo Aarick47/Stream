@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, Pressable, Dimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Animated, { 
   useSharedValue, 
   useAnimatedStyle, 
@@ -19,10 +20,14 @@ const { width } = Dimensions.get('window');
 
 import LanguageToggle from '@/components/LanguageToggle';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function LandingScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { colors, isDark } = useTheme();
+  
+  const [isReady, setIsReady] = useState(false);
   
   const logoOpacity = useSharedValue(0);
   const logoScale = useSharedValue(0.8);
@@ -30,6 +35,25 @@ export default function LandingScreen() {
   const glowOpacity = useSharedValue(0);
 
   useEffect(() => {
+    const checkFirstLaunch = async () => {
+      try {
+        const hasSeenWelcome = await AsyncStorage.getItem('@has_seen_welcome');
+        if (hasSeenWelcome === 'true') {
+          router.replace('/(tabs)/home');
+        } else {
+          setIsReady(true);
+          startAnimations();
+        }
+      } catch (error) {
+        setIsReady(true);
+        startAnimations();
+      }
+    };
+    
+    checkFirstLaunch();
+  }, []);
+
+  const startAnimations = () => {
     logoOpacity.value = withTiming(1, { duration: 1500 });
     logoScale.value = withTiming(1, { duration: 1500, easing: Easing.out(Easing.back(1.5)) });
     glowOpacity.value = withRepeat(
@@ -41,7 +65,14 @@ export default function LandingScreen() {
       true
     );
     contentOpacity.value = withDelay(1000, withTiming(1, { duration: 1000 }));
-  }, []);
+  };
+
+  const handleGetStarted = async () => {
+    try {
+      await AsyncStorage.setItem('@has_seen_welcome', 'true');
+    } catch (e) {}
+    router.replace('/(tabs)/home');
+  };
 
   const logoStyle = useAnimatedStyle(() => ({
     opacity: logoOpacity.value,
@@ -57,9 +88,19 @@ export default function LandingScreen() {
     transform: [{ translateY: withTiming(contentOpacity.value === 1 ? 0 : 20) }],
   }));
 
+  if (!isReady) {
+    return <View style={[styles.container, { backgroundColor: colors.background }]} />;
+  }
+
+
   return (
     <View style={styles.container}>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.background }]} />
+      <Image 
+        source={require('@/assets/images/stream-home.png')} 
+        style={StyleSheet.absoluteFill} 
+        contentFit="cover"
+      />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: 0.7 }]} />
       
       <View style={styles.centerSection}>
         <Animated.View style={[styles.logoContainer, logoStyle]}>
@@ -78,7 +119,7 @@ export default function LandingScreen() {
 
         <Pressable 
           style={styles.button}
-          onPress={() => router.replace('/(tabs)/home')}
+          onPress={handleGetStarted}
         >
           <Text style={styles.buttonText}>{t('common.getStarted')}</Text>
           <Play size={20} color="#000" fill="#000" />
